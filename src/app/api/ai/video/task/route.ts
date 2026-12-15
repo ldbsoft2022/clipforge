@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
         }
       }
       await updateAiTaskByProviderTaskId(providerName, taskId, {
-        status: toRowStatus(status.status),
+        status: archivePending ? "unknown" : toRowStatus(status.status),
         ...(durableVideoUrls && { resultUrls: durableVideoUrls }),
         error: archivePending ? "视频已生成，但本地归档失败；请稍后重试" : status.error ?? null,
       });
