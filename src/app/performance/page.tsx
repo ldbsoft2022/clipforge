@@ -6,7 +6,7 @@ type MetricRow = {
   id: string; projectId: string; platform?: string | null; views: number; clicks: number;
   likes: number; comments: number; shares: number; orders: number; refunds: number;
   grossRevenue: number; refundAmount: number; commissionAmount: number; currency: string;
-  publishedAt?: number | string | null; note?: string | null;
+  publishedAt?: number | string | null; publishedUrl?: string | null; note?: string | null;
   project?: { id: string; name: string; productName?: string | null } | null;
 };
 type Summary = {
@@ -63,11 +63,12 @@ export default function PerformancePage() {
         {loading ? <p className="p-6 text-sm text-muted-foreground">正在加载…</p> : metrics.length === 0 ? <p className="p-8 text-center text-sm text-muted-foreground">还没有发布数据。完成视频号发布后，登记播放、点击、订单和佣金数据。</p> : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] text-left text-xs">
-              <thead className="bg-muted/40 text-muted-foreground"><tr>{["日期","商品 / 项目","平台","播放","点击","订单","退款","成交金额","实际佣金"].map((x) => <th key={x} className="px-3 py-3 font-medium">{x}</th>)}</tr></thead>
+              <thead className="bg-muted/40 text-muted-foreground"><tr>{["日期","商品 / 项目","平台","视频","播放","点击","订单","退款","成交金额","实际佣金"].map((x) => <th key={x} className="px-3 py-3 font-medium">{x}</th>)}</tr></thead>
               <tbody>{metrics.map((m) => <tr key={m.id} className="border-t border-border/70">
                 <td className="whitespace-nowrap px-3 py-3">{m.publishedAt ? new Date(m.publishedAt).toLocaleDateString("zh-CN") : "—"}</td>
                 <td className="max-w-[220px] truncate px-3 py-3">{m.project?.productName || m.project?.name || m.projectId}</td>
                 <td className="px-3 py-3">{m.platform === "wechat_channels" ? "视频号" : m.platform || "—"}</td>
+                <td className="px-3 py-3">{m.publishedUrl ? <a href={m.publishedUrl} target="_blank" rel="noreferrer" className="text-primary underline">打开</a> : "—"}</td>
                 <td className="px-3 py-3 tabular-nums">{m.views.toLocaleString("zh-CN")}</td>
                 <td className="px-3 py-3 tabular-nums">{m.clicks.toLocaleString("zh-CN")}</td>
                 <td className="px-3 py-3 tabular-nums">{m.orders.toLocaleString("zh-CN")}</td>
