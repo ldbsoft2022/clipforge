@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useSettingsStore } from "@/lib/stores/settings-store";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -30,8 +30,6 @@ type Candidate = {
 
 export default function ProjectReviewPage() {
   const { id } = useParams<{ id: string }>();
-  const search = useSearchParams();
-  const scriptId = search.get("scriptId") || "";
   const llm = useSettingsStore((s) => s.llm);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [reviewCount, setReviewCount] = useState(0);
@@ -44,7 +42,7 @@ export default function ProjectReviewPage() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(`/api/project/${id}/quality${scriptId ? `?scriptId=${encodeURIComponent(scriptId)}` : ""}`);
+      const response = await fetch(`/api/project/${id}/quality`);
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "读取审核队列失败");
       setCandidates(data.candidates || []);
@@ -54,7 +52,7 @@ export default function ProjectReviewPage() {
     } finally {
       setLoading(false);
     }
-  }, [id, scriptId]);
+  }, [id]);
 
   useEffect(() => { void load(); }, [load]);
 
