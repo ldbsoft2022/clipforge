@@ -17,4 +17,16 @@ describe("commerce product-fact guardrails", () => {
     expect(prompt).toContain("不得编造功效");
     expect(prompt).toContain("不得伪装真实消费者证言");
   });
+
+  it("keeps compliance rules active even when the merchant has not supplied evidence", () => {
+    const prompt = buildUserPrompt({
+      productName: "厨房收纳盒",
+      category: "home",
+      styleType: "drama",
+      targetDuration: 25,
+    });
+    expect(prompt).toContain("带货事实合规规则");
+    expect(prompt).toContain("不得编造功效");
+    expect(prompt).toContain("不得伪装真实消费者证言");
+  });
 });
