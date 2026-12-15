@@ -14,8 +14,8 @@ type Review = {
   shotId: number;
   verdict: "accept" | "review" | "reject";
   humanDecision: "accepted" | "rejected" | null;
-  report: { overall: number; summary?: string; dimensions?: Array<{ name: string; score: number; notes?: string }> };
-  disposition?: { action?: string; reasons?: string[] };
+  report: { overall: number; summary?: string; dimensions?: Array<{ id: string; score: number; summary?: string }> };
+  disposition?: { action?: string; reason?: string };
 };
 type Candidate = {
   id: string;
@@ -140,8 +140,8 @@ export default function ProjectReviewPage() {
                 <p className="text-xs text-muted-foreground">{[item.provider, item.model].filter(Boolean).join(" · ") || "AI 生成素材"} · {item.id}</p>
                 {review ? <div className="space-y-2 rounded-lg border p-3">
                   <div className="flex items-center justify-between"><span className="text-sm font-medium">AI 质量评分</span><span className="text-lg font-semibold tabular-nums">{review.report?.overall ?? "—"}/100</span></div>
-                  <p className="text-sm">{review.report?.summary || review.disposition?.reasons?.join("；") || "已完成质量评估。"}</p>
-                  {review.report?.dimensions?.length ? <ul className="grid gap-1 sm:grid-cols-2">{review.report.dimensions.map((d, i) => <li key={i} className="text-xs text-muted-foreground">{d.name}: {d.score}/100 {d.notes ? `— ${d.notes}` : ""}</li>)}</ul> : null}
+                  <p className="text-sm">{review.report?.summary || review.disposition?.reason || "已完成质量评估。"}</p>
+                  {review.report?.dimensions?.length ? <ul className="grid gap-1 sm:grid-cols-2">{review.report.dimensions.map((d, i) => <li key={i} className="text-xs text-muted-foreground">{d.id}: {d.score}/100 {d.summary ? `— ${d.summary}` : ""}</li>)}</ul> : null}
                 </div> : <p className="text-sm text-muted-foreground">尚未评估。先运行 AI 画面质检，再进行人工确认。</p>}
                 <div className="flex flex-wrap gap-2">
                   <Button onClick={() => void evaluate(item.id)} disabled={busy !== null}>{busy === item.id ? "处理中…" : review ? "重新评估" : "AI 画面质检"}</Button>
