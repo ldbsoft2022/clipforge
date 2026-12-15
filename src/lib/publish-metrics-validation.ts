@@ -63,18 +63,19 @@ export function parsePublishMetricsInput(input: unknown): ParseResult {
     }
   }
 
+  const allowedPlatforms = new Set(["wechat_channels", "douyin", "xiaohongshu", "kuaishou"]);
   const platform = raw.platform === undefined || raw.platform === null || raw.platform === ""
     ? null
-    : typeof raw.platform === "string" && raw.platform.trim().length <= 64
+    : typeof raw.platform === "string" && allowedPlatforms.has(raw.platform.trim())
       ? raw.platform.trim()
       : null;
   if (raw.platform !== undefined && raw.platform !== null && raw.platform !== "" && platform === null) {
-    return { ok: false, error: "发布平台名称无效 / Invalid platform" };
+    return { ok: false, error: "发布平台不受支持 / Unsupported publishing platform" };
   }
 
   const currency = raw.currency === undefined ? "CNY" : raw.currency;
-  if (typeof currency !== "string" || !/^[A-Z]{3}$/.test(currency)) {
-    return { ok: false, error: "币种必须是三位大写 ISO 代码 / Currency must be a three-letter uppercase code" };
+  if (currency !== "CNY") {
+    return { ok: false, error: "当前中国大陆版本仅支持人民币 CNY，避免跨币种错误汇总 / This Mainland China release supports CNY only" };
   }
 
   let publishedAt: Date | null = null;
@@ -95,8 +96,16 @@ export function parsePublishMetricsInput(input: unknown): ParseResult {
     value: {
       platform,
       publishedUrl,
-      ...counts,
-      ...money,
+      views: counts.views,
+      likes: counts.likes,
+      comments: counts.comments,
+      shares: counts.shares,
+      orders: counts.orders,
+      clicks: counts.clicks,
+      refunds: counts.refunds,
+      grossRevenue: money.grossRevenue,
+      refundAmount: money.refundAmount,
+      commissionAmount: money.commissionAmount,
       currency,
       note: typeof raw.note === "string" ? raw.note.slice(0, 500) : null,
       publishedAt,
