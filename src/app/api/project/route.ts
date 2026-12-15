@@ -36,6 +36,8 @@ export async function POST(req: NextRequest) {
         productName: body.productName,
         productCategory: body.productCategory,
         productDescription: body.productDescription,
+        productPrice: body.productPrice || null,
+        shopUrl: typeof body.shopUrl === "string" ? body.shopUrl.slice(0, 2048) : null,
         productImages: body.productImages || [],
         ...(videoMode && { videoMode }),
         ...(sourceType && { sourceType }),
