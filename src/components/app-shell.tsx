@@ -44,6 +44,8 @@ const NAV_SECTIONS: { labelKey: string; items: NavItem[] }[] = [
       { key: "navProjects", href: "/projects", icon: "folder" },
       { key: "navProducts", href: "/products", icon: "box" },
       { key: "navPresenters", href: "/presenters", icon: "user" },
+      { key: "navPublish", href: "/publish", icon: "upload" },
+      { key: "navPerformance", href: "/performance", icon: "chart" },
     ],
   },
 ];
@@ -66,6 +68,8 @@ function NavIcon({ name }: { name: string }) {
     layers: <path d="m12 3 9 5-9 5-9-5 9-5ZM3 13l9 5 9-5" />,
     folder: <path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z" />,
     box: <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 0v9m8-4.5L12 12 4 7.5" />,
+    upload: <path d="M12 16V3m0 0L7 8m5-5 5 5M4 14v6h16v-6" />,
+    chart: <path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7" />,
     user: (
       <>
         <circle cx="12" cy="8" r="4" />
