@@ -65,6 +65,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       hookId: typeof body.hookId === "string" && body.hookId ? body.hookId : null,
       category,
       platform: typeof body.platform === "string" ? body.platform : null,
+      publishedUrl: typeof body.publishedUrl === "string" ? body.publishedUrl.slice(0, 2048) : null,
       views: num(body.views),
       likes: num(body.likes),
       comments: num(body.comments),
