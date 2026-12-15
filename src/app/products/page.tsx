@@ -247,6 +247,13 @@ export default function ProductsPage() {
   // or when navigating to the "make video" page (broken images / can't pass URL to new-project page)
   const handleSave = async () => {
     if (!name.trim() || isSaving) return;
+    if (commissionRate.trim()) {
+      const rate = Number(commissionRate);
+      if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
+        setSaveError("佣金比例必须在 0 到 100 之间");
+        return;
+      }
+    }
 
     setIsSaving(true);
     setSaveError(null);
