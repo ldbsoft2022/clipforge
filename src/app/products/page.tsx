@@ -85,6 +85,9 @@ export default function ProductsPage() {
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [targetAudience, setTargetAudience] = useState("");
+  const [commissionRate, setCommissionRate] = useState("");
+  const [affiliateUrl, setAffiliateUrl] = useState("");
+  const [claimsEvidence, setClaimsEvidence] = useState("");
 
   // Image upload state
   const [images, setImages] = useState<{ id: string; url: string; file?: File }[]>([]);
@@ -130,6 +133,9 @@ export default function ProductsPage() {
       setDescription(parsed.description ?? "");
       setPrice(parsed.priceText ?? "");
       setTargetAudience("");
+      setCommissionRate("");
+      setAffiliateUrl("");
+      setClaimsEvidence("");
       setImages(savedImages.map((u) => ({ id: randomUUID(), url: u })));
       setSaveError(null);
       setIsFormOpen(true);
@@ -149,6 +155,9 @@ export default function ProductsPage() {
     setDescription("");
     setPrice("");
     setTargetAudience("");
+    setCommissionRate("");
+    setAffiliateUrl("");
+    setClaimsEvidence("");
     // Revoke preview-only blob URLs to avoid memory leaks
     setImages((prev) => {
       prev.forEach((img) => {
@@ -220,6 +229,9 @@ export default function ProductsPage() {
     setDescription(product.description || "");
     setPrice(product.price || "");
     setTargetAudience(product.targetAudience || "");
+    setCommissionRate(product.commissionRate == null ? "" : String(product.commissionRate));
+    setAffiliateUrl(product.affiliateUrl || "");
+    setClaimsEvidence(product.claimsEvidence || "");
     // Convert existing image URLs to display format
     setImages(
       product.images.map((url) => ({
@@ -279,6 +291,9 @@ export default function ProductsPage() {
           images: imageUrls,
           price: price.trim() || undefined,
           targetAudience: targetAudience.trim() || undefined,
+          commissionRate: commissionRate.trim() && Number.isFinite(Number(commissionRate)) ? Number(commissionRate) : undefined,
+          affiliateUrl: affiliateUrl.trim() || undefined,
+          claimsEvidence: claimsEvidence.trim() || undefined,
         });
       } else {
         // Add mode
@@ -290,6 +305,9 @@ export default function ProductsPage() {
           images: imageUrls,
           price: price.trim() || undefined,
           targetAudience: targetAudience.trim() || undefined,
+          commissionRate: commissionRate.trim() && Number.isFinite(Number(commissionRate)) ? Number(commissionRate) : undefined,
+          affiliateUrl: affiliateUrl.trim() || undefined,
+          claimsEvidence: claimsEvidence.trim() || undefined,
           videoCount: 0,
           createdAt: new Date(),
         };
@@ -618,6 +636,21 @@ export default function ProductsPage() {
                     onChange={(e) => setTargetAudience(e.target.value)}
                     className="bg-muted/30 border-border/50 focus:border-primary"
                   />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="commissionRate" className="text-sm font-medium">佣金比例（%）</Label>
+                  <Input id="commissionRate" type="number" min="0" max="100" step="0.1" placeholder="例如：15" value={commissionRate} onChange={(e) => setCommissionRate(e.target.value)} className="bg-muted/30 border-border/50 focus:border-primary" />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="affiliateUrl" className="text-sm font-medium">商品推广链接</Label>
+                  <Input id="affiliateUrl" type="url" placeholder="https://..." value={affiliateUrl} onChange={(e) => setAffiliateUrl(e.target.value)} className="bg-muted/30 border-border/50 focus:border-primary" />
+                </div>
+
+                <div className="space-y-2 sm:col-span-2">
+                  <Label htmlFor="claimsEvidence" className="text-sm font-medium">商品事实与宣传依据</Label>
+                  <Textarea id="claimsEvidence" rows={3} placeholder="填写配料、规格、材质、认证、使用限制等可核实信息；没有依据的功效、排名和承诺不要写。" value={claimsEvidence} onChange={(e) => setClaimsEvidence(e.target.value)} className="bg-muted/30 border-border/50 focus:border-primary" />
                 </div>
               </div>
 
