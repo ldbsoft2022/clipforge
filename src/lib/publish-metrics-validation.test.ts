@@ -33,6 +33,8 @@ describe("publish metrics validation", () => {
     [{ publishedUrl: "https://user:pass@example.com" }, "credential URL"],
     [{ publishedUrl: "not a URL" }, "malformed URL"],
     [{ currency: "usd" }, "invalid currency"],
+    [{ currency: "USD" }, "unsupported currency for the China release"],
+    [{ platform: "unknown" }, "unsupported platform"],
     [{ publishedAt: "yesterday" }, "invalid timestamp"],
     [{ note: 123 }, "non-string note"],
     [[], "non-object body"],
