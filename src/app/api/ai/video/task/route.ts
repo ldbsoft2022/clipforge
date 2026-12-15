@@ -8,6 +8,7 @@ import { ProviderError } from "@/lib/providers/base";
 import { apiError, errText } from "@/lib/api-error";
 import { updateAiTaskByProviderTaskId, type AiTaskStatus } from "@/lib/ai-tasks";
 import type { TaskStatusEnum } from "@/lib/providers/types";
+import { archiveGeneratedVideo, isArchivedVideoUrl } from "@/lib/ai-task-artifacts";
 
 // Query / resume a previously submitted video task by its provider task ID (issue #16).
 // POST because the request carries the API key — keys must never appear in URLs.
@@ -42,6 +43,11 @@ export async function POST(req: NextRequest) {
     }
     const replica = getDb().select().from(aiTasks).where(and(eq(aiTasks.purpose, "replicate"), eq(aiTasks.provider, providerName), eq(aiTasks.taskId, taskId))).get();
     if (replica) return NextResponse.json(await recoverReplica(replica, provider));
+    // A locally archived result is permanent: do not query the expiring provider URL again.
+    const savedTask = getDb().select().from(aiTasks).where(and(eq(aiTasks.provider, providerName), eq(aiTasks.taskId, taskId))).get();
+    if (savedTask?.status === "completed" && savedTask.resultUrls?.length && savedTask.resultUrls.every(isArchivedVideoUrl)) {
+      return NextResponse.json({ taskId, status: "completed", videoUrls: savedTask.resultUrls, archivePending: false, recoveredFromLocalArchive: true });
+    }
     try {
       const status = wait && provider.waitForTask
         ? await provider.waitForTask(taskId, { interval: 5000 })
@@ -49,18 +55,23 @@ export async function POST(req: NextRequest) {
 
       const result = status.result;
       const videoUrls = result && "videoUrls" in result ? result.videoUrls : undefined;
-
+      let durableVideoUrls = videoUrls;
+      let archivePending = false;
+      if (providerName === "happywan" && status.status === "completed" && videoUrls?.length) {
+        try {
+          durableVideoUrls = await Promise.all(videoUrls.map((url) => archiveGeneratedVideo(url, providerName)));
+        } catch (archiveError) {
+          archivePending = true;
+          console.error("HappyWan 恢复任务归档失败:", archiveError);
+        }
+      }
       await updateAiTaskByProviderTaskId(providerName, taskId, {
         status: toRowStatus(status.status),
-        ...(videoUrls && { resultUrls: videoUrls }),
-        error: status.error ?? null,
+        ...(durableVideoUrls && { resultUrls: durableVideoUrls }),
+        error: archivePending ? "视频已生成，但本地归档失败；请稍后重试" : status.error ?? null,
       });
-
       return NextResponse.json({
-        taskId,
-        status: status.status,
-        videoUrls,
-        error: status.error,
+        taskId, status: status.status, videoUrls: durableVideoUrls, archivePending, error: status.error,
       });
     } catch (error) {
       // definitive failure vs. lost contact — a paid task must never be downgraded to
