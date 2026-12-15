@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { mkdir, open, unlink } from "fs/promises";
+import { mkdir, open, unlink, rename } from "fs/promises";
 import { join } from "path";
 import { getUploadsDir } from "@/lib/paths";
 
@@ -56,7 +56,6 @@ export async function archiveGeneratedVideo(remoteUrl: string, provider: string)
     await handle.sync();
     await handle.close();
     handle = undefined;
-    const { rename } = await import("fs/promises");
     await rename(tempPath, finalPath);
     return "/api/files/generated/" + safeProvider + "/" + name;
   } catch (error) {
