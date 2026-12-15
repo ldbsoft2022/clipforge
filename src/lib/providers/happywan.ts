@@ -20,8 +20,13 @@ export class HappyWanProvider extends BaseProvider{
   for(const u of o.referenceImageUrls||[])media.push({type:"reference_image",url:u});
   for(const u of o.referenceVideoUrls||[])media.push({type:"reference_video",url:u});
   for(const u of o.referenceAudioUrls||[])media.push({type:"reference_audio",url:u});
-  const x=o.extra||{},duration=Number.isInteger(o.duration)&&(o.duration as number)>=2&&(o.duration as number)<=45?o.duration:-1;
-  const parameters:Record<string,unknown>={reference_task_type:typeof x.reference_task_type==="string"?x.reference_task_type:"auto",resolution:typeof x.resolution==="string"?x.resolution:resolution(o),ratio:typeof x.ratio==="string"?x.ratio:ratio(o),duration,audio:o.audioEnabled!==false};
+  const x=o.extra||{};
+  const referenceType=typeof x.reference_task_type==="string"?x.reference_task_type:(refs?"reference":"auto");
+  const isEditOrExtend=referenceType==="edit"||referenceType==="extend";
+  const duration=isEditOrExtend?-1:(Number.isInteger(o.duration)&&(o.duration as number)>=2&&(o.duration as number)<=45?o.duration:-1);
+  const outputRatio=isEditOrExtend?"adaptive":(typeof x.ratio==="string"?x.ratio:ratio(o));
+  if(referenceType==="extend"&&(o.referenceImageUrls?.length||o.referenceAudioUrls?.length||!o.referenceVideoUrls?.length))throw new ProviderError("HappyWan extend 仅支持 reference_video 素材","INVALID_EXTEND_MEDIA",this.name);
+  const parameters:Record<string,unknown>={reference_task_type:referenceType,resolution:typeof x.resolution==="string"?x.resolution:resolution(o),ratio:outputRatio,duration,audio:o.audioEnabled!==false};
   if(typeof x.output_format==="string")parameters.output_format=x.output_format;
   const modelId=o.modelId||"happywan";
   const res=await this.request<Envelope<{task_id?:string}>>("/services/aigc/video-generation/video-synthesis",{method:"POST",body:{model:modelId,input:{prompt:o.prompt,...(media.length?{media}:{})},parameters},headers:{"X-DashScope-Async":"enable"},idempotent:false});
