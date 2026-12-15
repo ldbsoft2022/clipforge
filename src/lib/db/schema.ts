@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, uniqueIndex, index } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real, uniqueIndex, index } from "drizzle-orm/sqlite-core";
 import type {
   CreativeIntent,
   ProductionSnapshot,
@@ -86,6 +86,12 @@ export const publishMetrics = sqliteTable("publish_metrics", {
   comments: integer("comments").notNull().default(0),
   shares: integer("shares").notNull().default(0),
   orders: integer("orders").notNull().default(0), // Number of orders placed
+  clicks: integer("clicks").notNull().default(0),
+  refunds: integer("refunds").notNull().default(0),
+  grossRevenue: real("gross_revenue").notNull().default(0),
+  refundAmount: real("refund_amount").notNull().default(0),
+  commissionAmount: real("commission_amount").notNull().default(0),
+  currency: text("currency").notNull().default("CNY"),
   note: text("note"),
   publishedAt: integer("published_at", { mode: "timestamp" }),
   createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
