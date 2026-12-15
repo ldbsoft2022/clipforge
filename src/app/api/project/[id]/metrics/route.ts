@@ -6,6 +6,10 @@ import { apiError } from "@/lib/api-error";
 
 const SAFE_ID = /^[a-zA-Z0-9\-]+$/;
 const num = (v: unknown) => Math.max(0, Math.floor(Number(v) || 0));
+const money = (v: unknown) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.min(1_000_000_000, Math.max(0, Math.round(n * 100) / 100)) : 0;
+};
 
 /** GET /api/project/[id]/metrics —— list the publish metrics recorded for this project (newest → oldest) */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -24,7 +28,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
  * POST /api/project/[id]/metrics —— record one post-publish metrics entry.
  * style/category are frozen here (prefer the passed-in values; fall back to the project's latest script style / product category),
  * so future style-based aggregation is not contaminated by later edits.
- * body: { style?, category?, platform?, views?, likes?, comments?, shares?, orders?, note?, publishedAt? }
+ * body: { style?, category?, platform?, views?, likes?, comments?, shares?, orders?, clicks?, refunds?, grossRevenue?, refundAmount?, commissionAmount?, currency?, note?, publishedAt? }
  */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -66,6 +70,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       comments: num(body.comments),
       shares: num(body.shares),
       orders: num(body.orders),
+      clicks: num(body.clicks),
+      refunds: num(body.refunds),
+      grossRevenue: money(body.grossRevenue),
+      refundAmount: money(body.refundAmount),
+      commissionAmount: money(body.commissionAmount),
+      currency: typeof body.currency === "string" && /^[A-Z]{3}$/.test(body.currency) ? body.currency : "CNY",
       note: typeof body.note === "string" ? body.note.slice(0, 500) : null,
       publishedAt: body.publishedAt ? new Date(Number(body.publishedAt) || Date.now()) : null,
     })
