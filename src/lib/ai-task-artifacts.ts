@@ -33,6 +33,10 @@ export async function archiveGeneratedVideo(remoteUrl: string, provider: string)
   try {
     const response = await fetch(remoteUrl, { signal: AbortSignal.timeout(120_000), redirect: "follow" });
     if (!response.ok || !response.body) throw new Error("下载视频失败：HTTP " + response.status);
+    const finalUrl = new URL(response.url || remoteUrl);
+    if (finalUrl.protocol !== "https:" || !ALLOWED_HOST_SUFFIXES.some((suffix) => finalUrl.hostname.toLowerCase().endsWith(suffix))) {
+      throw new Error("视频下载重定向到了非受信任的地址");
+    }
     const length = Number(response.headers.get("content-length") || 0);
     if (length > MAX_VIDEO_BYTES) throw new Error("视频文件超过 1GB 安全限制");
     const contentType = (response.headers.get("content-type") || "").toLowerCase();
@@ -50,7 +54,7 @@ export async function archiveGeneratedVideo(remoteUrl: string, provider: string)
         await reader.cancel();
         throw new Error("视频文件超过 1GB 安全限制");
       }
-      await handle.write(Buffer.from(value));
+      await handle.writeFile(Buffer.from(value));
     }
     if (total === 0) throw new Error("视频文件为空");
     await handle.sync();
