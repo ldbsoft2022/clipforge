@@ -31,12 +31,20 @@ export async function archiveGeneratedVideo(remoteUrl: string, provider: string)
   const tempPath = finalPath + ".part";
   let handle: Awaited<ReturnType<typeof open>> | undefined;
   try {
-    const response = await fetch(remoteUrl, { signal: AbortSignal.timeout(120_000), redirect: "follow" });
-    if (!response.ok || !response.body) throw new Error("下载视频失败：HTTP " + response.status);
-    const finalUrl = new URL(response.url || remoteUrl);
-    if (finalUrl.protocol !== "https:" || !ALLOWED_HOST_SUFFIXES.some((suffix) => finalUrl.hostname.toLowerCase().endsWith(suffix))) {
-      throw new Error("视频下载重定向到了非受信任的地址");
+    let currentUrl = remoteUrl;
+    let response: Response | undefined;
+    for (let redirectCount = 0; redirectCount <= 5; redirectCount++) {
+      const current = new URL(currentUrl);
+      if (current.protocol !== "https:" || !ALLOWED_HOST_SUFFIXES.some((suffix) => current.hostname.toLowerCase().endsWith(suffix))) {
+        throw new Error("视频下载重定向到了非受信任的地址");
+      }
+      response = await fetch(currentUrl, { signal: AbortSignal.timeout(120_000), redirect: "manual" });
+      if (response.status < 300 || response.status >= 400) break;
+      const location = response.headers.get("location");
+      if (!location || redirectCount === 5) throw new Error("视频下载重定向次数过多或缺少 Location");
+      currentUrl = new URL(location, currentUrl).toString();
     }
+    if (!response || !response.ok || !response.body) throw new Error("下载视频失败：HTTP " + (response?.status ?? "unknown"));
     const length = Number(response.headers.get("content-length") || 0);
     if (length > MAX_VIDEO_BYTES) throw new Error("视频文件超过 1GB 安全限制");
     const contentType = (response.headers.get("content-type") || "").toLowerCase();
