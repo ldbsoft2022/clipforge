@@ -713,6 +713,8 @@ export interface ScriptGenerationInput {
   platforms?: string;
   /** product usage and advantages */
   usageAdvantage?: string;
+  /** Verifiable claims supplied by the merchant; never treat as independent proof */
+  claimsEvidence?: string;
   /** performance-feedback directive (data flywheel): pre-rendered hint that biases style/hook toward what historically converts; empty when there is no data */
   performanceHint?: string;
   /** pin the opening hook mechanism (HOOK_PATTERNS id) — anti-homogenization batch rotation assigns a different one per video */
@@ -738,6 +740,7 @@ export function buildUserPrompt(input: ScriptGenerationInput): string {
     priceRange,
     platforms,
     usageAdvantage,
+    claimsEvidence,
     performanceHint,
     preferredHookId,
   } = input;
@@ -776,6 +779,12 @@ export function buildUserPrompt(input: ScriptGenerationInput): string {
 
   if (usageAdvantage) {
     parts.push(`- 用法与优势：${usageAdvantage}`);
+  }
+
+  if (claimsEvidence) {
+    parts.push(`\n【商家提供的商品事实与宣传依据】`);
+    parts.push(claimsEvidence);
+    parts.push(`【强制合规规则】只允许将上述可核实信息转化为剧情台词；不得编造功效、认证、检测数据、销量、排名、用户评价、原价/折扣、限时限量或绝对化承诺。食品饮料不得暗示治疗疾病、减肥或保健功效；家居日用不得编造安全认证和性能数据。证据不足时使用中性体验描述，并明确这是剧情演绎，不得伪装真实消费者证言。`);
   }
 
   parts.push(`- 目标总时长：${targetDuration}秒`);
