@@ -28,6 +28,7 @@ export async function POST(req: NextRequest) {
     const VIDEO_MODES = ["product_closeup", "graphic_montage", "scene_demo", "live_presenter"];
     const videoMode = VIDEO_MODES.includes(body.videoMode) ? body.videoMode : undefined;
     const sourceType = body.sourceType === "clone" ? "clone" : undefined;
+    const shopUrl = typeof body.shopUrl === "string" && /^https?:\/\//i.test(body.shopUrl.trim()) ? body.shopUrl.trim().slice(0, 2048) : null;
 
     const newProject = await db
       .insert(projects)
@@ -36,6 +37,8 @@ export async function POST(req: NextRequest) {
         productName: body.productName,
         productCategory: body.productCategory,
         productDescription: body.productDescription,
+        productPrice: body.productPrice || null,
+        shopUrl,
         productImages: body.productImages || [],
         ...(videoMode && { videoMode }),
         ...(sourceType && { sourceType }),

@@ -182,6 +182,7 @@ export const useSettingsStore = create<SettingsState>()(
         replicate: { enabled: false, apiKey: "" },
         volcengine: { enabled: false, apiKey: "" },
         alibaba: { enabled: false, apiKey: "" },
+        happywan: { enabled: false, apiKey: "", baseUrl: "" },
         siliconflow: { enabled: false, apiKey: "" },
         openai: { enabled: false, apiKey: "" },
       },

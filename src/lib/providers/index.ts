@@ -9,6 +9,7 @@ import { FalAIProvider } from './fal-ai'
 import { VolcEngineProvider } from './volcengine'
 import { ReplicateProvider } from './replicate'
 import { AlibabaProvider } from './alibaba'
+import { HappyWanProvider } from './happywan'
 import { SiliconFlowProvider } from './siliconflow'
 import { OpenAIProvider } from './openai'
 
@@ -52,6 +53,13 @@ registerProvider({
   displayName: '阿里百炼',
   description: '阿里云百炼大模型平台，支持万相（Wan）视频生成和通义千问图片生成',
   factory: (config) => new AlibabaProvider(config),
+})
+
+registerProvider({
+  name: 'happywan',
+  displayName: 'HappyWan',
+  description: '阿里云百炼 HappyWan 视频生成，使用业务空间专属 Endpoint',
+  factory: (config) => new HappyWanProvider(config),
 })
 
 registerProvider({
@@ -157,5 +165,6 @@ export { AtlasCloudProvider } from './atlas-cloud'
 export { FalAIProvider } from './fal-ai'
 export { VolcEngineProvider } from './volcengine'
 export { AlibabaProvider } from './alibaba'
+export { HappyWanProvider } from './happywan'
 export { SiliconFlowProvider } from './siliconflow'
 export { OpenAIProvider } from './openai'

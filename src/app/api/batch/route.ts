@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, gte, lt } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { batchJobItems, batchJobs } from "@/lib/db/schema";
 import { apiError } from "@/lib/api-error";
@@ -26,8 +26,25 @@ export async function POST(req: NextRequest) {
       ? body.items.filter((i) => typeof i?.productId === "string" && typeof i?.productName === "string")
       : [];
     if (items.length === 0) return apiError(req, "缺少批量条目", "Missing batch items");
+    const configuredLimit = Number(process.env.CLIPFORGE_DAILY_VIDEO_LIMIT || 10);
+    const dailyLimit = Number.isFinite(configuredLimit) ? Math.max(1, Math.min(100, Math.floor(configuredLimit))) : 10;
+    if (items.length > dailyLimit) return NextResponse.json({ error: "单次最多创建 " + dailyLimit + " 条视频任务" }, { status: 429 });
 
     const db = getDb();
+    // Count attempted video items, including failed attempts, to prevent retry loops from
+    // silently exceeding the configured daily production / spend limit.
+    const now = new Date();
+    const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const dayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const [daily] = await db.select({ total: count() }).from(batchJobItems).where(and(gte(batchJobItems.createdAt, dayStart), lt(batchJobItems.createdAt, dayEnd)));
+    const usedToday = daily?.total ?? 0;
+    const remaining = Math.max(0, dailyLimit - usedToday);
+    if (items.length > remaining) {
+      return NextResponse.json({
+        error: "今日视频生产额度不足：已创建 " + usedToday + "/" + dailyLimit + " 条，当前请求 " + items.length + " 条，剩余 " + remaining + " 条。失败任务也计入尝试额度，避免重复付费。",
+        dailyLimit, usedToday, remaining,
+      }, { status: 429 });
+    }
     // one live job at a time: starting a new batch settles any stale running job
     await db.update(batchJobs).set({ status: "cancelled", updatedAt: new Date() }).where(eq(batchJobs.status, "running"));
     const [job] = await db

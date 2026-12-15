@@ -36,6 +36,9 @@ function buildProbe(name: string, apiKey: string, baseUrl?: string): Probe {
   if (name === "replicate") {
     return { url: `${base}/account`, headers: { Authorization: `Bearer ${apiKey}` } };
   }
+  if (name === "happywan") {
+    return { url: `${rawBase.replace(/\/+$/, "")}/tasks/__clipforge_auth_probe__`, headers: { Authorization: `Bearer ${apiKey}` } };
+  }
   if (name === "alibaba") {
     // dashscope 原生无 /models，用 OpenAI 兼容模式的 /models 验 Key
     return { url: `https://dashscope.aliyuncs.com/compatible-mode/v1/models`, headers: { Authorization: `Bearer ${apiKey}` } };
@@ -74,11 +77,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ status: "unknown", message: "缺少平台或 Key" }, { status: 400 });
   }
 
+  if (name === "happywan" && (!baseUrl || !/^https:\/\/[^/]+\.maas\.aliyuncs\.com(?:\/api\/v1)?\/?$/i.test(baseUrl.trim()))) {
+    return NextResponse.json({ status: "unknown", message: "请填写业务空间专属 Endpoint（https://<WorkspaceId>.<region>.maas.aliyuncs.com/api/v1）" });
+  }
   const probe = buildProbe(name, apiKey, baseUrl);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10000);
   try {
     const r = await fetch(probe.url, { method: probe.method ?? "GET", headers: probe.headers, body: probe.body, signal: controller.signal });
+    if (name === "happywan") {
+      if (r.status === 401 || r.status === 403) return NextResponse.json({ status: "invalid", message: "API Key 无效或无权限，请检查地域和业务空间" });
+      if (r.status === 404 || r.status === 400) return NextResponse.json({ status: "ok", message: "Endpoint 可达且鉴权已通过（只读任务查询探测）" });
+      return NextResponse.json({ status: "unknown", message: `HappyWan Endpoint 可达，但鉴权状态无法确认（HTTP ${r.status}）` });
+    }
     if (name === "volcengine") {
       if (r.status === 401 || r.status === 403) {
         return NextResponse.json({ status: "invalid", message: "Ark rejected this key or its permissions. Use an Ark image/video API key and check its project permissions; Agent Plan credentials are separate." });

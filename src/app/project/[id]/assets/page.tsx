@@ -1037,6 +1037,11 @@ export default function AssetsPage() {
     <div className="min-h-screen grid-bg">
       {/* project context strip: name + step navigation (global chrome lives in AppShell) */}
       <ProjectHeader projectName={projectName || t("untitledProject")} />
+      <div className="mx-auto flex max-w-7xl justify-end px-4 pt-3 sm:px-6">
+        <Link href={"/project/" + id + "/review"} className="inline-flex h-9 items-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 text-sm font-medium text-emerald-600 transition-colors hover:bg-emerald-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          人工审核台
+        </Link>
+      </div>
 
       {/* single hidden input reused for every per-shot upload; target shot tracked in pendingUploadShot */}
       <input
@@ -1171,6 +1176,9 @@ export default function AssetsPage() {
           <span className="mr-1 text-xs font-semibold tracking-wide text-muted-foreground">{t("directorPanel")}</span>
           <Link href={`/project/${id}/production`} className="inline-flex h-8 items-center rounded-full border border-primary/30 bg-primary/10 px-3 text-xs font-medium text-primary transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             {t("productionConsole")}
+          </Link>
+          <Link href={`/project/${id}/review`} className="inline-flex h-8 items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 text-xs font-medium text-emerald-600 transition-colors hover:bg-emerald-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            人工审核台
           </Link>
           {/* Presenter picker: characters from the library; ones with a multi-view sheet
               anchor the person's identity through the grid and film passes */}
