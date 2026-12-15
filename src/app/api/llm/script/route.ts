@@ -193,6 +193,7 @@ export async function POST(req: NextRequest) {
       platforms: body.platforms,
       usageAdvantage: body.usageAdvantage,
       targetAudience: body.targetAudience,
+      claimsEvidence: typeof body.claimsEvidence === "string" ? body.claimsEvidence.slice(0, 4000) : undefined,
       referenceStructure: body.referenceStructure,
       // ad-template creative direction (look + per-shot-type camera plan) and any other
       // caller-supplied requirements — buildUserPrompt already injects this field
