@@ -52,16 +52,25 @@ export default function PublishPage() {
     if (!projectId || saving) return;
     setSaving(true);
     setMessage("");
-    const number = (v: string) => Math.max(0, Number(v) || 0);
+    const count = (v: string) => {
+      const n = Number(v);
+      if (!Number.isFinite(n) || n < 0 || !Number.isInteger(n)) throw new Error("播放、点击、互动、订单和退款数量必须填写非负整数。");
+      return n;
+    };
+    const amount = (v: string) => {
+      const n = Number(v);
+      if (!Number.isFinite(n) || n < 0 || n > 1_000_000_000) throw new Error("金额必须填写 0 到 10 亿元之间的有效数字。");
+      return Math.round(n * 100) / 100;
+    };
     try {
       const response = await fetch("/api/project/" + encodeURIComponent(projectId) + "/metrics", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          platform, views: number(views), clicks: number(clicks), likes: number(likes),
-          comments: number(comments), shares: number(shares), orders: number(orders),
-          refunds: number(refunds), grossRevenue: number(grossRevenue),
-          refundAmount: number(refundAmount), commissionAmount: number(commissionAmount),
+          platform, views: count(views), clicks: count(clicks), likes: count(likes),
+          comments: count(comments), shares: count(shares), orders: count(orders),
+          refunds: count(refunds), grossRevenue: amount(grossRevenue),
+          refundAmount: amount(refundAmount), commissionAmount: amount(commissionAmount),
           currency: "CNY", publishedUrl: publishedUrl.trim() || undefined, note: note.trim() || undefined,
           publishedAt: Date.now(),
         }),
