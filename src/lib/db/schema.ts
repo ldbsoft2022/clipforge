@@ -81,6 +81,7 @@ export const publishMetrics = sqliteTable("publish_metrics", {
   hookId: text("hook_id"), // Hook mechanism id (= HookPattern.id), used for hook A/B feedback, nullable
   category: text("category"), // Product category (snapshotted)
   platform: text("platform"), // douyin/tiktok/kuaishou/xiaohongshu/...
+  publishedUrl: text("published_url"), // Public URL of the published short video
   views: integer("views").notNull().default(0),
   likes: integer("likes").notNull().default(0),
   comments: integer("comments").notNull().default(0),
