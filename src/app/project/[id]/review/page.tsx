@@ -7,7 +7,6 @@ import { useSettingsStore } from "@/lib/stores/settings-store";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ProjectHeader } from "@/components/project-header";
 
 type Review = {
   id: string;
@@ -100,7 +99,6 @@ export default function ProjectReviewPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-6 space-y-5">
-      <ProjectHeader projectId={id} />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm text-muted-foreground">生产质检 / Human-in-the-loop</p>
