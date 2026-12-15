@@ -128,6 +128,7 @@ const AI_PROVIDERS = [
   },
   {
     key: "happywan", name: "HappyWan", descKey: "providerAlibabaDesc", tipKey: "providerAlibabaTip",
+    desc: "HappyWan 云端视频生成，支持文生视频、首尾帧、参考素材和真人剧情短片。",
     help: "需填写百炼业务空间专属 Endpoint，例如 https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com/api/v1。请勿使用 dashscope.aliyuncs.com；Key、模型和 Endpoint 必须属于同一地域。",
     icon: (<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" /></svg>),
     iconBg: "from-violet-500 to-indigo-600",
@@ -538,7 +539,7 @@ export default function SettingsPage() {
                               )}
                             </div>
                             <p className="text-xs text-muted-foreground leading-relaxed">
-                              {t(platform.descKey)}
+                              {"desc" in platform && platform.desc ? platform.desc : t(platform.descKey)}
                             </p>
                             <p className="text-[11px] text-muted-foreground/70 mt-0.5">{t(platform.tipKey)}</p>
                             {"help" in platform && platform.help && <p className="mt-1 text-[11px] leading-relaxed text-amber-500/90">{platform.help}</p>}
