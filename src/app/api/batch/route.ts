@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { count, desc, eq, gte } from "drizzle-orm";
+import { and, count, desc, eq, gte, lt } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { batchJobItems, batchJobs } from "@/lib/db/schema";
 import { apiError } from "@/lib/api-error";
@@ -26,7 +26,8 @@ export async function POST(req: NextRequest) {
       ? body.items.filter((i) => typeof i?.productId === "string" && typeof i?.productName === "string")
       : [];
     if (items.length === 0) return apiError(req, "缺少批量条目", "Missing batch items");
-    const dailyLimit = Math.max(1, Math.min(100, Number(process.env.CLIPFORGE_DAILY_VIDEO_LIMIT || 10)));
+    const configuredLimit = Number(process.env.CLIPFORGE_DAILY_VIDEO_LIMIT || 10);
+    const dailyLimit = Number.isFinite(configuredLimit) ? Math.max(1, Math.min(100, Math.floor(configuredLimit))) : 10;
     if (items.length > dailyLimit) return NextResponse.json({ error: "单次最多创建 " + dailyLimit + " 条视频任务" }, { status: 429 });
 
     const db = getDb();
@@ -34,7 +35,8 @@ export async function POST(req: NextRequest) {
     // silently exceeding the configured daily production / spend limit.
     const now = new Date();
     const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const [daily] = await db.select({ total: count() }).from(batchJobItems).where(gte(batchJobItems.createdAt, dayStart));
+    const dayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const [daily] = await db.select({ total: count() }).from(batchJobItems).where(and(gte(batchJobItems.createdAt, dayStart), lt(batchJobItems.createdAt, dayEnd)));
     const usedToday = daily?.total ?? 0;
     const remaining = Math.max(0, dailyLimit - usedToday);
     if (items.length > remaining) {
