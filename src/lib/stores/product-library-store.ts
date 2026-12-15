@@ -11,6 +11,12 @@ export interface ProductItem {
   images: string[]; // local blob URLs or server URLs
   price?: string;
   targetAudience?: string;
+  /** Affiliate commission percentage, e.g. 12.5 */
+  commissionRate?: number;
+  /** Official affiliate / product promotion URL */
+  affiliateUrl?: string;
+  /** Verifiable product facts / claim evidence; do not invent claims in scripts */
+  claimsEvidence?: string;
   videoCount: number;
   createdAt: Date;
 }
