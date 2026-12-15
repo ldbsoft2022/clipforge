@@ -7,6 +7,7 @@ import { toRemoteUsableImage, resolveUploadFilePath } from "@/lib/remote-image";
 import { apiError, errText } from "@/lib/api-error";
 import { recordAiTask, updateAiTask } from "@/lib/ai-tasks";
 import { sanitizeGenerationControlSummary } from "@/lib/video-repair-plan";
+import { archiveGeneratedVideo } from "@/lib/ai-task-artifacts";
 
 // AI video generation.
 //
@@ -139,10 +140,27 @@ export async function POST(req: NextRequest) {
           { status: 502 }
         );
       }
-      await updateAiTask(rowId, { status: "completed", resultUrls: videoUrls, error: null });
+      // Archive HappyWan output immediately: its provider URL expires after 24 hours.
+      // Keep the remote URL as a recoverable fallback if local disk download fails.
+      let durableVideoUrls = videoUrls;
+      let archivePending = false;
+      if (providerName === "happywan") {
+        try {
+          durableVideoUrls = await Promise.all(videoUrls.map((url) => archiveGeneratedVideo(url, providerName)));
+        } catch (archiveError) {
+          archivePending = true;
+          console.error("HappyWan 视频本地归档失败，将保留远程地址供任务恢复重试:", archiveError);
+        }
+      }
+      await updateAiTask(rowId, {
+        status: "completed",
+        resultUrls: durableVideoUrls,
+        error: archivePending ? "视频已生成，但本地归档失败；请在任务中心重试归档" : null,
+      });
       return NextResponse.json({
         taskId,
-        videoUrls,
+        videoUrls: durableVideoUrls,
+        archivePending,
         recoveryRecorded: !!rowId,
         modelId,
         duration: videoOptions.duration,
