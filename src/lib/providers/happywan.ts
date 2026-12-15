@@ -22,6 +22,8 @@ export class HappyWanProvider extends BaseProvider{
   for(const u of o.referenceAudioUrls||[])media.push({type:"reference_audio",url:u});
   const x=o.extra||{};
   const referenceType=typeof x.reference_task_type==="string"?x.reference_task_type:(refs?"reference":"auto");
+  if(!["auto","reference","edit","extend"].includes(referenceType))throw new ProviderError("HappyWan reference_task_type 参数无效","INVALID_TASK_TYPE",this.name);
+  if(referenceType==="edit"&&!o.referenceVideoUrls?.length)throw new ProviderError("HappyWan 视频编辑任务必须提供 reference_video 素材","EDIT_REQUIRES_VIDEO",this.name);
   const isEditOrExtend=referenceType==="edit"||referenceType==="extend";
   const duration=isEditOrExtend?-1:(Number.isInteger(o.duration)&&(o.duration as number)>=2&&(o.duration as number)<=45?o.duration:-1);
   const outputRatio=isEditOrExtend?"adaptive":(typeof x.ratio==="string"?x.ratio:ratio(o));
