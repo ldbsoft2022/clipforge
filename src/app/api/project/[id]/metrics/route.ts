@@ -44,7 +44,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const [project] = await db.select().from(projects).where(eq(projects.id, id));
   if (!project) return apiError(req, "项目不存在", "Project not found", 404);
 
-  let style = typeof body.style === "string" && body.style ? body.style : "";
+  const raw = body as Record<string, unknown>;
+  let style = typeof raw.style === "string" && raw.style ? raw.style.slice(0, 100) : "";
   if (!style) {
     const [s] = await db
       .select({ styleType: scriptsTable.styleType })
@@ -55,7 +56,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     style = s?.styleType || "custom";
   }
 
-  const raw = body as Record<string, unknown>;
   const category = typeof raw.category === "string" ? raw.category.slice(0, 100) : project.productCategory ?? null;
   const [row] = await db
     .insert(publishMetrics)
