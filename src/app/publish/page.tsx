@@ -62,7 +62,7 @@ export default function PublishPage() {
           comments: number(comments), shares: number(shares), orders: number(orders),
           refunds: number(refunds), grossRevenue: number(grossRevenue),
           refundAmount: number(refundAmount), commissionAmount: number(commissionAmount),
-          currency: "CNY", note: [publishedUrl.trim() ? "发布链接：" + publishedUrl.trim() : "", note.trim()].filter(Boolean).join("\n"),
+          currency: "CNY", publishedUrl: publishedUrl.trim() || undefined, note: note.trim() || undefined,
           publishedAt: Date.now(),
         }),
       });
