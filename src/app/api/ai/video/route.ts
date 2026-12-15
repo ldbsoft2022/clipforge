@@ -153,7 +153,7 @@ export async function POST(req: NextRequest) {
         }
       }
       await updateAiTask(rowId, {
-        status: "completed",
+        status: archivePending ? "unknown" : "completed",
         resultUrls: durableVideoUrls,
         error: archivePending ? "视频已生成，但本地归档失败；请在任务中心重试归档" : null,
       });
